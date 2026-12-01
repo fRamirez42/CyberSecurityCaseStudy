@@ -1,3 +1,4 @@
+package cryptoguard.crypto;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -15,28 +16,28 @@ public class HMAC256 {
   private HMAC256(){
   }
   //Generate Random Key
-  public SecretKey generateKey(){
-    try{
-      KeyGenerator key = KeyGenerator.getInstance("HmcaSHA256");
-      generator.init(256);
+  public static SecretKey generateKey()
+        throws NoSuchAlgorithmException {
 
-      return generator.generateKey();
-    }catch(NoSuchAlgorithmException e){
-      throw new IllegalStateException(e);
-    }
-  }
+    KeyGenerator generator =
+            KeyGenerator.getInstance("HmacSHA256");
+
+    generator.init(256);
+
+    return generator.generateKey();
+}
 
   //Calculate the HMAC of a file
   public static byte[] computeHMAC(Path file, SecretKey key) throws IOException {
     try{
-      Mac mac = Mac.getInstance("HmacSHA156");
+      Mac mac = Mac.getInstance("HmacSHA256");
       mac.init(key);
 
       try(InputStream input = Files.newInputStream(file)) {
         byte[] buffer  = new byte[8192];
         int byteRead;
 
-        while((byteRead = input.read(buffer) !=  -1)){
+        while ((byteRead = input.read(buffer)) != -1) {
           mac.update(buffer, 0, byteRead);
         }
       }
@@ -46,7 +47,7 @@ public class HMAC256 {
         throw (IOException) e;
       }
 
-      throw new IllegalStateException("HMAC computation failed");
+      throw new IllegalStateException("HMAC computation failed", e);
     }
   }
 
